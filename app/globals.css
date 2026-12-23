@@ -1,26 +1,95 @@
+/* Hallmark · shape: Split Studio · genre: modern-minimal · theme: Coral (deal 2/3, seed kensan-fintech-task-marketplace-114b·2a127783·2026-12-23·r0) · job: sign up · draw: b7d22b
+ * hero: Counter · nav: slab · footer: statement · imagery: the product · signature: minimalist Mac & iPhone mobile task ledger on felt desk
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, Plus Jakarta Sans & JetBrains Mono enforce 500+ minimum weight across mobile and desktop */
 @import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css" layer(base);
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+.desk-surface {
+  background-color: var(--color-desk);
+  background-image:
+    radial-gradient(90% 120% at 0% 30%, var(--color-cotton), transparent 62%),
+    var(--tex-desk);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.cotton-stock {
+  background-color: var(--color-cotton);
+  background-image:
+    linear-gradient(100deg, var(--color-cotton), transparent 45%),
+    var(--tex-cotton);
+  color: var(--color-print);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+  border-radius: var(--radius-stock);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.ink-board {
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+}
+
+.press-groove {
+  background-color: var(--color-paper-2);
+  box-shadow: var(--press-groove);
+  border-radius: 12px;
+}
+
+.btn-card {
+  background-color: var(--color-cotton);
+  background-image: var(--tex-cotton);
+  color: var(--color-print);
+  text-shadow: 0.5px 0.75px 0 var(--color-cotton);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+  border-radius: var(--radius-stock);
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+
+.btn-card:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--edge-stock), var(--cast-stock-lift);
+}
+
+.btn-card:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ink {
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+  text-shadow: 0 -0.75px 0 var(--color-ink);
+  box-shadow: var(--cast-stock);
+  border-radius: var(--radius-stock);
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+
+.btn-ink:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--cast-stock-lift);
+}
+
+.btn-ink:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.settled-stamp {
+  display: inline-block;
+  padding: var(--space-3xs) var(--space-sm);
+  border: 1.5px solid var(--color-paid);
+  border-radius: 4px;
+  color: var(--color-paid);
+  font-weight: 600;
+  transform: rotate(-3deg);
+  letter-spacing: -0.01em;
+}
+
+.fig {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-card,
+  .btn-ink {
+    transition: none;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
