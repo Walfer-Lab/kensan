@@ -13,32 +13,36 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, density = "app", id, className = "", ...props }, ref) => {
     const generatedId = React.useId();
     const inputId = id ?? generatedId;
+    const helpId = `${inputId}-help`;
     const heightClass = density === "marketing" ? "h-12" : "h-10";
 
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label ? (
-          <label htmlFor={inputId} className="text-[var(--text-sm)] font-medium text-ink">
+          <label
+            htmlFor={inputId}
+            className="text-[length:var(--text-sm)] font-medium text-[var(--color-ink)]"
+          >
             {label}
-            {props.required ? <span className="text-accent-2 ml-1">*</span> : null}
           </label>
         ) : null}
         <input
           ref={ref}
           id={inputId}
-          aria-invalid={Boolean(error)}
-          className={`w-full ${heightClass} px-3.5 rounded-[var(--radius-input)] bg-cotton text-ink text-[var(--text-md)] md:text-[var(--text-sm)] border ${
-            error ? "border-error" : "border-rule-2 focus:border-ink"
-          } placeholder:text-muted focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 disabled:opacity-55 disabled:cursor-not-allowed ${className}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? helpId : undefined}
+          className={`${heightClass} w-full px-3.5 rounded-[var(--radius-input)] bg-[var(--color-cotton)] border ${
+            error ? "border-[var(--color-error)]" : "border-[var(--color-rule-2)]"
+          } text-[16px] sm:text-[length:var(--text-sm)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] outline-2 outline-transparent outline-offset-[-3px] focus-visible:outline-[var(--color-focus)] disabled:opacity-55 disabled:cursor-not-allowed transition-colors duration-[var(--dur-micro)] ${className}`}
           {...props}
         />
-        <div className="min-h-[1.25rem] text-[var(--text-xs)]">
+        <div id={helpId} className="min-h-[1lh] text-[length:var(--text-xs)]">
           {error ? (
-            <span className="text-error" role="alert">
+            <span className="text-[var(--color-error)]" role="alert">
               {error}
             </span>
           ) : hint ? (
-            <span className="text-muted">{hint}</span>
+            <span className="text-[var(--color-muted)]">{hint}</span>
           ) : null}
         </div>
       </div>
@@ -56,32 +60,36 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ label, error, hint, id, className = "", ...props }, ref) => {
     const generatedId = React.useId();
-    const inputId = id ?? generatedId;
+    const areaId = id ?? generatedId;
+    const helpId = `${areaId}-help`;
 
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label ? (
-          <label htmlFor={inputId} className="text-[var(--text-sm)] font-medium text-ink">
+          <label
+            htmlFor={areaId}
+            className="text-[length:var(--text-sm)] font-medium text-[var(--color-ink)]"
+          >
             {label}
-            {props.required ? <span className="text-accent-2 ml-1">*</span> : null}
           </label>
         ) : null}
         <textarea
           ref={ref}
-          id={inputId}
-          aria-invalid={Boolean(error)}
-          className={`w-full min-h-[104px] p-3.5 rounded-[var(--radius-input)] bg-cotton text-ink text-[var(--text-md)] md:text-[var(--text-sm)] border ${
-            error ? "border-error" : "border-rule-2 focus:border-ink"
-          } placeholder:text-muted focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 disabled:opacity-55 disabled:cursor-not-allowed ${className}`}
+          id={areaId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? helpId : undefined}
+          className={`min-h-28 w-full p-3.5 rounded-[var(--radius-input)] bg-[var(--color-cotton)] border ${
+            error ? "border-[var(--color-error)]" : "border-[var(--color-rule-2)]"
+          } text-[16px] sm:text-[length:var(--text-sm)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] resize-y outline-2 outline-transparent outline-offset-[-3px] focus-visible:outline-[var(--color-focus)] disabled:opacity-55 disabled:cursor-not-allowed transition-colors duration-[var(--dur-micro)] ${className}`}
           {...props}
         />
-        <div className="min-h-[1.25rem] text-[var(--text-xs)]">
+        <div id={helpId} className="min-h-[1lh] text-[length:var(--text-xs)]">
           {error ? (
-            <span className="text-error" role="alert">
+            <span className="text-[var(--color-error)]" role="alert">
               {error}
             </span>
           ) : hint ? (
-            <span className="text-muted">{hint}</span>
+            <span className="text-[var(--color-muted)]">{hint}</span>
           ) : null}
         </div>
       </div>
@@ -100,35 +108,39 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, error, hint, density = "app", id, className = "", children, ...props }, ref) => {
     const generatedId = React.useId();
-    const inputId = id ?? generatedId;
+    const selectId = id ?? generatedId;
+    const helpId = `${selectId}-help`;
     const heightClass = density === "marketing" ? "h-12" : "h-10";
 
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label ? (
-          <label htmlFor={inputId} className="text-[var(--text-sm)] font-medium text-ink">
+          <label
+            htmlFor={selectId}
+            className="text-[length:var(--text-sm)] font-medium text-[var(--color-ink)]"
+          >
             {label}
-            {props.required ? <span className="text-accent-2 ml-1">*</span> : null}
           </label>
         ) : null}
         <select
           ref={ref}
-          id={inputId}
-          aria-invalid={Boolean(error)}
-          className={`w-full ${heightClass} px-3 rounded-[var(--radius-input)] bg-cotton text-ink text-[var(--text-md)] md:text-[var(--text-sm)] border ${
-            error ? "border-error" : "border-rule-2 focus:border-ink"
-          } focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 disabled:opacity-55 disabled:cursor-not-allowed ${className}`}
+          id={selectId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? helpId : undefined}
+          className={`${heightClass} w-full px-3.5 rounded-[var(--radius-input)] bg-[var(--color-cotton)] border ${
+            error ? "border-[var(--color-error)]" : "border-[var(--color-rule-2)]"
+          } text-[16px] sm:text-[length:var(--text-sm)] text-[var(--color-ink)] outline-2 outline-transparent outline-offset-[-3px] focus-visible:outline-[var(--color-focus)] disabled:opacity-55 disabled:cursor-not-allowed transition-colors duration-[var(--dur-micro)] ${className}`}
           {...props}
         >
           {children}
         </select>
-        <div className="min-h-[1.25rem] text-[var(--text-xs)]">
+        <div id={helpId} className="min-h-[1lh] text-[length:var(--text-xs)]">
           {error ? (
-            <span className="text-error" role="alert">
+            <span className="text-[var(--color-error)]" role="alert">
               {error}
             </span>
           ) : hint ? (
-            <span className="text-muted">{hint}</span>
+            <span className="text-[var(--color-muted)]">{hint}</span>
           ) : null}
         </div>
       </div>

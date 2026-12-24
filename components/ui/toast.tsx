@@ -1,7 +1,13 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import {
+  Alert02Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  InformationCircleIcon,
+} from "@hugeicons/core-free-icons";
+import { AppIcon } from "@/components/ui/icon";
 
 type ToastTone = "success" | "error" | "info";
 
@@ -47,28 +53,38 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className="pointer-events-auto cotton-stock p-4 flex items-start gap-3 border border-rule"
+            className="pointer-events-auto rounded-[var(--radius-card)] bg-[var(--color-cotton)] p-4 flex items-start gap-3 border border-[var(--color-rule)] shadow-sm"
           >
             {item.tone === "success" ? (
-              <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" aria-hidden="true" />
+              <AppIcon
+                icon={CheckmarkCircle02Icon}
+                size={18}
+                className="text-[var(--color-success)] mt-0.5"
+              />
             ) : item.tone === "error" ? (
-              <AlertCircle className="h-4 w-4 text-error shrink-0 mt-0.5" aria-hidden="true" />
+              <AppIcon icon={Alert02Icon} size={18} className="text-[var(--color-error)] mt-0.5" />
             ) : (
-              <Info className="h-4 w-4 text-ink-2 shrink-0 mt-0.5" aria-hidden="true" />
+              <AppIcon
+                icon={InformationCircleIcon}
+                size={18}
+                className="text-[var(--color-ink-2)] mt-0.5"
+              />
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-[var(--text-sm)] font-medium text-ink">{item.title}</p>
+              <p className="text-[length:var(--text-sm)] font-medium text-[var(--color-ink)]">{item.title}</p>
               {item.description ? (
-                <p className="text-[var(--text-xs)] text-muted mt-0.5">{item.description}</p>
+                <p className="text-[length:var(--text-xs)] text-[var(--color-muted)] mt-0.5">
+                  {item.description}
+                </p>
               ) : null}
             </div>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="text-muted hover:text-ink cursor-pointer"
+              className="text-[var(--color-muted)] hover:text-[var(--color-ink)] cursor-pointer p-1"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <AppIcon icon={Cancel01Icon} size={16} />
             </button>
           </div>
         ))}

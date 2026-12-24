@@ -10,17 +10,19 @@ export interface BadgeProps {
 
 export function Badge({ variant = "neutral", children, className = "" }: BadgeProps) {
   const styles: Record<BadgeVariant, string> = {
-    neutral: "bg-paper-2 text-ink-2 border-rule",
-    accent: "bg-paper-2 text-accent-2 border-accent/50",
-    success: "bg-paper-2 text-success border-success/35",
-    warning: "bg-paper-2 text-ink border-rule-2",
-    error: "bg-paper-2 text-error border-error/35",
-    ink: "bg-board text-board-type border-board",
+    neutral: "bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border-[var(--color-rule)]",
+    accent:
+      "bg-[var(--color-accent-soft)] text-[var(--color-accent-2)] border-[var(--color-accent)]/30",
+    success:
+      "bg-[var(--color-accent-soft)] text-[var(--color-success)] border-[var(--color-success)]/30",
+    warning: "bg-[var(--color-paper-2)] text-[var(--color-ink)] border-[var(--color-rule-2)]",
+    error: "bg-[var(--color-paper)] text-[var(--color-error)] border-[var(--color-error)]/35",
+    ink: "bg-[var(--color-obsidian)] text-[var(--color-obsidian-ink)] border-[var(--color-obsidian)]",
   };
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-[var(--radius-input)] border text-[var(--text-xs)] font-medium whitespace-nowrap ${styles[variant]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[length:var(--text-xs)] font-medium whitespace-nowrap ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -34,17 +36,17 @@ export function getStatusBadgeVariant(status: string): BadgeVariant {
     case "paid":
     case "verified":
     case "active":
+    case "open":
       return "success";
     case "rejected":
     case "failed":
     case "expired":
-    case "cancelled":
+    case "closed":
       return "error";
     case "submitted":
     case "under_review":
     case "pending":
     case "processing":
-    case "in_progress":
       return "accent";
     case "applied":
     case "draft":

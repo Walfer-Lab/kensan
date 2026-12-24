@@ -3,87 +3,89 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Cancel01Icon, Menu02Icon } from "@hugeicons/core-free-icons";
+import { KensanMark } from "@/components/brand/kensan-mark";
+import { AppIcon } from "@/components/ui/icon";
 
 const NAV_LINKS = [
-  { href: "/tasks", label: "Explore tasks" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/referral-program", label: "Referrals" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Support" },
 ];
 
-function DesktopNavLinks() {
+function DesktopNavLinksInner() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+    <>
       {NAV_LINKS.map((link) => {
         const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
           <Link
             key={link.href}
             href={link.href}
-            className={`text-[var(--text-sm)] font-medium no-underline transition-colors duration-[var(--dur-micro)] ${
-              active ? "text-ink underline underline-offset-4 decoration-accent-2" : "text-muted hover:text-ink"
+            className={`inline-flex items-center py-1 text-[length:var(--text-sm)] font-medium no-underline transition-colors duration-[var(--dur-micro)] ${
+              active
+                ? "text-[var(--color-ink)] font-semibold"
+                : "text-[var(--color-ink-2)] hover:text-[var(--color-ink)]"
             }`}
           >
             {link.label}
           </Link>
         );
       })}
-    </nav>
+    </>
   );
 }
 
-function DesktopNavLinksStatic() {
+function DesktopNavLinksFallback() {
   return (
-    <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+    <>
       {NAV_LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className="text-[var(--text-sm)] font-medium text-muted hover:text-ink no-underline"
+          className="inline-flex items-center py-1 text-[length:var(--text-sm)] font-medium text-[var(--color-ink-2)] hover:text-[var(--color-ink)] no-underline transition-colors duration-[var(--dur-micro)]"
         >
           {link.label}
         </Link>
       ))}
-    </nav>
+    </>
   );
 }
 
-export function PublicHeader({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+export function PublicHeader({
+  isAuthenticated = false,
+}: {
+  isAuthenticated?: boolean;
+  overHero?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky-nav)] bg-paper/95 backdrop-blur-sm border-b border-rule">
+    <header className="sticky top-0 z-[var(--z-sticky-nav)] bg-[var(--color-paper)] border-b border-[var(--color-rule)]">
       <div className="container h-16 flex items-center justify-between gap-6">
         <Link
           href="/"
           aria-label="Kensan home"
-          className="text-[var(--text-lg)] font-semibold tracking-tight text-ink no-underline"
+          className="no-underline shrink-0 inline-flex items-center"
         >
-          Kensan
+          <KensanMark tone="dark" size="sm" />
         </Link>
 
-        <Suspense fallback={<DesktopNavLinksStatic />}>
-          <DesktopNavLinks />
-        </Suspense>
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-7">
+          <Suspense fallback={<DesktopNavLinksFallback />}>
+            <DesktopNavLinksInner />
+          </Suspense>
+        </nav>
 
-        <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated ? (
-            <Link
-              href="/dashboard"
-              className="btn-ink min-h-10 px-5 inline-flex items-center justify-center text-[var(--text-sm)] font-semibold no-underline"
-            >
-              Dashboard
-            </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="btn-ink min-h-10 px-5 inline-flex items-center justify-center text-[var(--text-sm)] font-semibold no-underline"
-            >
-              Continue
-            </Link>
-          )}
+        <div className="hidden md:flex items-center gap-3 shrink-0">
+          <Link
+            href={isAuthenticated ? "/dashboard" : "/login"}
+            className="btn-primary min-h-9 px-5 text-[length:var(--text-xs)]"
+          >
+            {isAuthenticated ? "Dashboard" : "Log in"}
+          </Link>
         </div>
 
         <button
@@ -91,31 +93,31 @@ export function PublicHeader({ isAuthenticated = false }: { isAuthenticated?: bo
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
-          className="md:hidden h-10 w-10 inline-flex items-center justify-center rounded-[var(--radius-input)] border border-rule bg-cotton text-ink cursor-pointer"
+          className="md:hidden h-10 w-10 inline-flex items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-cotton)] text-[var(--color-ink)] cursor-pointer"
         >
-          {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          <AppIcon icon={mobileOpen ? Cancel01Icon : Menu02Icon} size={18} />
         </button>
       </div>
 
       {mobileOpen ? (
-        <div className="md:hidden border-t border-rule bg-paper px-4 py-4 flex flex-col gap-2">
+        <div className="md:hidden border-t border-[var(--color-rule)] bg-[var(--color-paper)] px-5 py-4 flex flex-col gap-1">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="py-2.5 px-3 rounded-[var(--radius-input)] text-[var(--text-md)] font-medium text-ink hover:bg-paper-2 no-underline"
+              className="py-2.5 px-3 rounded-[var(--radius-input)] text-[length:var(--text-sm)] font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] no-underline"
             >
               {link.label}
             </Link>
           ))}
-          <div className="pt-3 mt-2 border-t border-rule">
+          <div className="pt-3 mt-2 border-t border-[var(--color-rule)]">
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
               onClick={() => setMobileOpen(false)}
-              className="btn-ink min-h-11 px-4 w-full inline-flex items-center justify-center text-[var(--text-md)] font-semibold no-underline"
+              className="btn-primary w-full text-[length:var(--text-sm)]"
             >
-              {isAuthenticated ? "Dashboard" : "Continue with email"}
+              {isAuthenticated ? "Dashboard" : "Log in"}
             </Link>
           </div>
         </div>

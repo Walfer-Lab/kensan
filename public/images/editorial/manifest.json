@@ -1,0 +1,32 @@
+{
+  "assets": [
+    {
+      "file": "woman-phone.jpg",
+      "description": "Contributor capturing everyday outdoor context on smartphone"
+    },
+    {
+      "file": "audio-headphones.jpg",
+      "description": "Studio headphones representing spoken dialect audio tasks"
+    },
+    {
+      "file": "work-phone.jpg",
+      "description": "Contributor reviewing specifications on mobile phone"
+    },
+    {
+      "file": "work-studio.jpg",
+      "description": "Collaborators in a modern daylight studio"
+    },
+    {
+      "file": "work-interior.jpg",
+      "description": "Minimalist dark-and-light architectural staircase"
+    },
+    {
+      "file": "capture-audio.jpg",
+      "description": "Minimal studio audio interface"
+    },
+    {
+      "file": "arch-future.jpg",
+      "description": "Contemporary illuminated glass architecture"
+    }
+  ]
+}

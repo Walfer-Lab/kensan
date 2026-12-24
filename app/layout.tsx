@@ -1,30 +1,15 @@
+import React from "react";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-});
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kensan — Everyday actions. Real opportunities.",
+    default: "Kensan | Get paid for simple photo, video, and voice tasks",
     template: "%s | Kensan",
   },
   description:
-    "Complete verified real-world mobile tasks and receive transparent payouts directly to your bank account.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://kensan.tech"),
+    "Complete short photo, video, and voice tasks on your phone and withdraw earnings straight to your bank account.",
 };
 
 export default function RootLayout({
@@ -33,11 +18,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-paper text-ink font-medium">
+    <html lang="en" className="h-full">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=plus-jakarta-sans@500,600&display=swap"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--color-paper)] text-[var(--color-ink)] font-medium">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

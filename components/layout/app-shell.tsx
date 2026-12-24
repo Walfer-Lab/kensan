@@ -4,26 +4,27 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Compass,
-  ClipboardList,
-  Wallet,
-  IndianRupee,
-  Users,
-  Bell,
-  User,
-  Landmark,
-  Settings,
-  ShieldCheck,
-  CreditCard,
-  ShieldAlert,
-  LogOut,
-  Menu,
-  X,
-} from "lucide-react";
+  BankIcon,
+  BellIcon,
+  Cancel01Icon,
+  ClipboardIcon,
+  CreditCardIcon,
+  DashboardSquare01Icon,
+  IndianRupeeIcon,
+  Logout01Icon,
+  Menu02Icon,
+  Search01Icon,
+  Settings01Icon,
+  Shield02Icon,
+  UserGroupIcon,
+  Wallet02Icon,
+} from "@hugeicons/core-free-icons";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types/database";
 import { Badge } from "@/components/ui/badge";
+import { KensanMark } from "@/components/brand/kensan-mark";
+import { AppIcon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/loader";
 
 interface AppShellProps {
   profile: Profile;
@@ -37,49 +38,30 @@ export function AppShell({ profile, unreadNotifications, children }: AppShellPro
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  const showVerificationFee = Boolean(profile.first_task_submitted_at || profile.platform_fee_paid);
+  const showVerification = Boolean(profile.first_task_submitted_at || profile.platform_fee_paid);
 
-  const navGroups = [
+  const navItems = [
+    { href: "/dashboard", label: "Dashboard", icon: DashboardSquare01Icon },
+    { href: "/tasks", label: "Browse tasks", icon: Search01Icon },
+    { href: "/my-tasks", label: "My tasks", icon: ClipboardIcon },
+    { href: "/wallet", label: "Payouts", icon: Wallet02Icon },
+    { href: "/earnings", label: "Earnings", icon: IndianRupeeIcon },
+    { href: "/referrals", label: "Referrals", icon: UserGroupIcon },
+    { href: "/payment-info", label: "Bank details", icon: BankIcon },
+    ...(showVerification
+      ? [{ href: "/platform-fee", label: "Verification", icon: CreditCardIcon }]
+      : []),
     {
-      label: "Workspace",
-      items: [
-        { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-        { href: "/tasks", label: "Explore tasks", icon: Compass },
-        { href: "/my-tasks", label: "My tasks", icon: ClipboardList },
-      ],
+      href: "/notifications",
+      label: "Notifications",
+      icon: BellIcon,
+      badge: unreadNotifications > 0 ? unreadNotifications : undefined,
     },
-    {
-      label: "Finances",
-      items: [
-        { href: "/earnings", label: "Earnings", icon: IndianRupee },
-        { href: "/wallet", label: "Wallet & payouts", icon: Wallet },
-        { href: "/referrals", label: "Referrals", icon: Users },
-        ...(showVerificationFee ? [{ href: "/platform-fee", label: "Verification fee", icon: CreditCard }] : []),
-      ],
-    },
-    {
-      label: "Account",
-      items: [
-        {
-          href: "/notifications",
-          label: "Notifications",
-          icon: Bell,
-          badge: unreadNotifications > 0 ? unreadNotifications : undefined,
-        },
-        { href: "/profile", label: "Profile", icon: User },
-        { href: "/payment-info", label: "Payment details", icon: Landmark },
-        { href: "/verification", label: "Verification status", icon: ShieldCheck },
-        { href: "/settings", label: "Account settings", icon: Settings },
-      ],
-    },
+    { href: "/profile", label: "Settings", icon: Settings01Icon },
+    ...(profile.role === "admin" || profile.role === "reviewer"
+      ? [{ href: "/admin", label: "Review console", icon: Shield02Icon }]
+      : []),
   ];
-
-  if (profile.role === "admin" || profile.role === "reviewer") {
-    navGroups.push({
-      label: "Administration",
-      items: [{ href: "/admin", label: "Admin console", icon: ShieldAlert }],
-    });
-  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -92,99 +74,103 @@ export function AppShell({ profile, unreadNotifications, children }: AppShellPro
   }
 
   const sidebarContent = (
-    <div className="flex flex-col h-full justify-between py-5 px-3">
-      <div className="flex flex-col gap-6">
-        <div className="px-3 flex items-center justify-between">
-          <Link href="/dashboard" className="text-[var(--text-lg)] font-semibold text-ink no-underline">
-            Kensan
+    <div className="flex flex-col min-h-full justify-between py-5 px-3 font-medium">
+      <div className="flex flex-col gap-5">
+        <div className="px-2 flex items-center justify-between gap-2">
+          <Link
+            href="/dashboard"
+            aria-label="Kensan dashboard"
+            className="no-underline inline-flex items-center"
+          >
+            <KensanMark tone="dark" size="sm" />
           </Link>
           <Badge variant={profile.platform_fee_paid ? "success" : "neutral"}>
-            {profile.platform_fee_paid ? "Verified access" : "Starter tier"}
+            {profile.platform_fee_paid ? "Verified" : "Starter"}
           </Badge>
         </div>
 
-        <nav aria-label="Account navigation" className="flex flex-col gap-5">
-          {navGroups.map((group) => (
-            <div key={group.label} className="flex flex-col gap-1">
-              <p className="px-3 pb-1 text-[var(--text-xs)] font-medium text-muted">
-                {group.label}
-              </p>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`min-h-10 px-3 rounded-[var(--radius-input)] flex items-center justify-between gap-2 text-[var(--text-sm)] font-medium no-underline transition-colors duration-[var(--dur-micro)] ${
-                      active
-                        ? "bg-cotton text-ink border border-rule"
-                        : "text-ink-2 hover:bg-paper-3/60 hover:text-ink"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${active ? "text-accent-2" : "text-muted"}`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {typeof item.badge === "number" ? (
-                      <span className="fig text-[var(--text-xs)] px-1.5 py-0.5 rounded bg-board text-board-type">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+        <nav aria-label="Workspace menu" className="flex flex-col gap-1">
+          {navItems.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href === "/profile" &&
+                (pathname === "/settings" || pathname === "/verification")) ||
+              (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={`min-h-10 px-3 py-1 rounded-[var(--radius-input)] flex items-center justify-between gap-2 text-[length:var(--text-sm)] font-medium no-underline transition-colors duration-[var(--dur-micro)] ${
+                  active
+                    ? "bg-[var(--color-cotton)] text-[var(--color-ink)] font-semibold border border-[var(--color-rule)]"
+                    : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]/80 hover:text-[var(--color-ink)]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5 min-w-0">
+                  <AppIcon
+                    icon={item.icon}
+                    size={16}
+                    className={active ? "text-[var(--color-accent)]" : "text-[var(--color-muted)]"}
+                  />
+                  <span className="truncate leading-[1.4] py-0.5">{item.label}</span>
+                </span>
+                {"badge" in item && typeof item.badge === "number" ? (
+                  <span className="fig text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] leading-tight">
+                    {item.badge}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
-      <div className="pt-4 border-t border-rule flex flex-col gap-3 px-2">
+      <div className="pt-4 mt-4 border-t border-[var(--color-rule)] flex flex-col gap-2.5 px-2">
         <div className="min-w-0">
-          <p className="text-[var(--text-sm)] font-medium text-ink truncate">
+          <p className="text-[length:var(--text-xs)] font-semibold text-[var(--color-ink)] truncate leading-[1.4]">
             {profile.full_name || "Member"}
           </p>
-          <p className="text-[var(--text-xs)] text-muted truncate">{profile.email}</p>
+          <p className="text-[11px] font-medium text-[var(--color-muted)] truncate leading-[1.4]">
+            {profile.email}
+          </p>
         </div>
         <button
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="min-h-9 px-3 rounded-[var(--radius-input)] border border-rule bg-cotton text-ink-2 hover:text-ink hover:bg-paper-2 flex items-center gap-2 text-[var(--text-sm)] font-medium cursor-pointer disabled:opacity-55"
+          className="min-h-9 px-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-cotton)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] inline-flex items-center gap-2 text-[length:var(--text-xs)] font-medium cursor-pointer disabled:opacity-55"
         >
-          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+          {signingOut ? <Spinner size={14} /> : <AppIcon icon={Logout01Icon} size={15} />}
+          <span className="leading-[1.3]">{signingOut ? "Signing out..." : "Sign out"}</span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-dvh flex flex-col lg:flex-row bg-paper">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-rule bg-paper-2 sticky top-0 h-dvh overflow-y-auto">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-[var(--color-paper)] font-medium">
+      <aside className="hidden lg:block w-60 shrink-0 border-r border-[var(--color-rule)] bg-[var(--color-paper-2)] lg:h-dvh lg:overflow-y-auto no-scrollbar">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Top Bar */}
-      <header className="lg:hidden sticky top-0 z-[var(--z-sticky-nav)] h-14 px-4 bg-paper border-b border-rule flex items-center justify-between">
-        <Link href="/dashboard" className="text-[var(--text-lg)] font-semibold text-ink no-underline">
-          Kensan
+      <header className="lg:hidden sticky top-0 z-[var(--z-sticky-nav)] h-14 px-4 bg-[var(--color-paper)] border-b border-[var(--color-rule)] flex items-center justify-between">
+        <Link
+          href="/dashboard"
+          aria-label="Kensan dashboard"
+          className="no-underline inline-flex items-center"
+        >
+          <KensanMark tone="dark" size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/notifications"
             aria-label="Notifications"
-            className="h-10 w-10 inline-flex items-center justify-center rounded-[var(--radius-input)] border border-rule bg-cotton text-ink relative no-underline"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-cotton)] text-[var(--color-ink)] relative no-underline"
           >
-            <Bell className="h-4 w-4" aria-hidden="true" />
+            <AppIcon icon={BellIcon} size={16} />
             {unreadNotifications > 0 ? (
-              <span className="fig absolute -top-1 -right-1 px-1.5 rounded-full bg-board text-board-type text-[11px]">
+              <span className="fig absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[10px] leading-tight">
                 {unreadNotifications}
               </span>
             ) : null}
@@ -192,19 +178,21 @@ export function AppShell({ profile, unreadNotifications, children }: AppShellPro
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
-            className="h-10 w-10 inline-flex items-center justify-center rounded-[var(--radius-input)] border border-rule bg-cotton text-ink cursor-pointer"
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+            className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-cotton)] text-[var(--color-ink)] cursor-pointer"
           >
-            {sidebarOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            <AppIcon icon={sidebarOpen ? Cancel01Icon : Menu02Icon} size={18} />
           </button>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
       {sidebarOpen ? (
-        <div className="lg:hidden fixed inset-0 z-[var(--z-modal)] bg-ink/40" onClick={() => setSidebarOpen(false)}>
+        <div
+          className="lg:hidden fixed inset-0 z-[var(--z-modal)] bg-[var(--color-obsidian)]/45"
+          onClick={() => setSidebarOpen(false)}
+        >
           <aside
-            className="w-72 max-w-[85vw] h-full bg-paper-2 border-r border-rule overflow-y-auto"
+            className="w-68 max-w-[85vw] h-full bg-[var(--color-paper-2)] border-r border-[var(--color-rule)] overflow-y-auto no-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
             {sidebarContent}
@@ -212,8 +200,8 @@ export function AppShell({ profile, unreadNotifications, children }: AppShellPro
         </div>
       ) : null}
 
-      <main className="flex-1 min-w-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">{children}</div>
+      <main id="main-content" className="flex-1 min-w-0 lg:h-dvh lg:overflow-y-auto">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6">{children}</div>
       </main>
     </div>
   );

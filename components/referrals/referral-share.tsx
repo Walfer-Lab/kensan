@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Copy, Check, Share2 } from "lucide-react";
+import { Copy01Icon, Share08Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { AppIcon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 
 export function ReferralShare({
@@ -19,48 +20,52 @@ export function ReferralShare({
     try {
       await navigator.clipboard.writeText(referralUrl);
       setCopied(true);
-      toast({ title: "Referral link copied", description: referralUrl, tone: "success" });
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast({ title: "Copy failed", description: "Select and copy the URL manually.", tone: "error" });
+      toast({
+        title: "Copy failed",
+        description: "Select and copy the link manually.",
+        tone: "error",
+      });
     }
   }
 
   const shareText = encodeURIComponent(
-    `Join Kensan to complete verified real-world mobile tasks and receive direct payouts: ${referralUrl}`
+    `Join Kensan to complete simple photo, video, and voice tasks and get paid to your bank: ${referralUrl}`
   );
-
   const whatsappUrl = `https://wa.me/?text=${shareText}`;
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(referralUrl)}&text=${encodeURIComponent(
-    "Join Kensan to complete real-world mobile tasks:"
-  )}`;
+  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(
+    referralUrl
+  )}&text=${encodeURIComponent("Join Kensan to complete simple phone tasks and earn payouts:")}`;
 
   async function handleNativeShare() {
     if (navigator.share) {
       try {
         await navigator.share({
           title: "Join Kensan",
-          text: "Complete verified real-world mobile tasks",
+          text: "Earn money doing simple tasks on your phone",
           url: referralUrl,
         });
       } catch {
         // User dismissed share sheet
       }
     } else {
-      handleCopy();
+      await handleCopy();
     }
   }
 
   return (
-    <div className="cotton-stock p-6 flex flex-col gap-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-cotton)] p-6 flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-[var(--text-title)] text-ink">Your personal referral link</h2>
-          <p className="text-[var(--text-sm)] text-muted mt-0.5">
-            Earn 10% commission on eligible approved task rewards earned by friends who sign up with this link.
+          <h2 className="text-[length:var(--text-lg)] font-display font-semibold text-[var(--color-ink)]">
+            Your invite link
+          </h2>
+          <p className="text-[length:var(--text-sm)] text-[var(--color-ink-2)] mt-1">
+            Earn 10% every time someone who signs up through your link completes a paid task.
           </p>
         </div>
-        <span className="fig px-3 py-1.5 rounded-[var(--radius-input)] bg-paper-2 border border-rule text-[var(--text-sm)] font-semibold text-ink w-fit">
+        <span className="fig px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[length:var(--text-sm)] font-semibold text-[var(--color-ink)] w-fit shrink-0">
           Code: {referralCode}
         </span>
       </div>
@@ -70,12 +75,12 @@ export function ReferralShare({
           type="text"
           readOnly
           value={referralUrl}
-          aria-label="Your referral URL"
-          className="flex-1 h-11 px-3.5 rounded-[var(--radius-input)] bg-paper border border-rule-2 text-[var(--text-sm)] fig text-ink"
+          aria-label="Your invite link"
+          className="flex-1 h-10 px-3.5 rounded-[var(--radius-input)] bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[length:var(--text-sm)] fig text-[var(--color-ink)]"
         />
-        <Button onClick={handleCopy} size="app" className="h-11 px-5">
-          {copied ? <Check className="h-4 w-4 inline mr-1.5" aria-hidden="true" /> : <Copy className="h-4 w-4 inline mr-1.5" aria-hidden="true" />}
-          {copied ? "Copied" : "Copy link"}
+        <Button onClick={handleCopy} size="app" className="h-10 px-5">
+          <AppIcon icon={copied ? Tick02Icon : Copy01Icon} size={16} />
+          <span>{copied ? "Copied" : "Copy link"}</span>
         </Button>
       </div>
 
@@ -84,7 +89,7 @@ export function ReferralShare({
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-card min-h-9 px-4 inline-flex items-center text-[var(--text-xs)] font-medium no-underline"
+          className="btn-secondary min-h-9 px-4 text-[length:var(--text-xs)]"
         >
           Share on WhatsApp
         </a>
@@ -92,13 +97,13 @@ export function ReferralShare({
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-card min-h-9 px-4 inline-flex items-center text-[var(--text-xs)] font-medium no-underline"
+          className="btn-secondary min-h-9 px-4 text-[length:var(--text-xs)]"
         >
           Share on Telegram
         </a>
         <Button variant="outline" size="sm" onClick={handleNativeShare}>
-          <Share2 className="h-3.5 w-3.5 inline mr-1" aria-hidden="true" />
-          More options
+          <AppIcon icon={Share08Icon} size={14} />
+          <span>More options</span>
         </Button>
       </div>
     </div>

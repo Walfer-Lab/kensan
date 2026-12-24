@@ -12,6 +12,11 @@ export function getServiceRoleKey(): string | null {
   return process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || null;
 }
 
+export function getBankEncryptionKey(): string | null {
+  const key = process.env.BANK_ENCRYPTION_KEY?.trim();
+  return key && key.length >= 16 ? key : null;
+}
+
 export function getCashfreeConfig() {
   const appId = process.env.CASHFREE_APP_ID?.trim();
   const secretKey = process.env.CASHFREE_SECRET_KEY?.trim();
@@ -22,13 +27,19 @@ export function getCashfreeConfig() {
       ? "https://api.cashfree.com/pg"
       : "https://sandbox.cashfree.com/pg";
 
+  const isPlaceholder =
+    !appId ||
+    !secretKey ||
+    /your|placeholder|example|changeme/i.test(appId) ||
+    /your|placeholder|example|changeme/i.test(secretKey);
+
   return {
     appId: appId || null,
     secretKey: secretKey || null,
     webhookSecret: webhookSecret || null,
     env,
     baseUrl,
-    configured: Boolean(appId && secretKey),
+    configured: !isPlaceholder,
   };
 }
 
