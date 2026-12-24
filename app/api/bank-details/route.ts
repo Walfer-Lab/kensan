@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { ensureContributorProfile } from "@/lib/auth/profile-setup";
 import { bankDetailsSchema } from "@/lib/validation/schemas";
 import { encryptBankAccount } from "@/lib/crypto/bank";
 import { maskAccountNumber } from "@/lib/format";
@@ -41,8 +42,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payout account protection unavailable." }, { status: 500 });
   }
 
+  const ensured = await ensureContributorProfile(supabase, user);
+  if (ensured.error) {
+    return NextResponse.json({ error: ensured.error }, { status: 403 });
+  }
+
   const admin = createAdminSupabase() ?? supabase;
-  const { error } = await admin
+  const { data: updated, error } = await admin
     .from("profiles")
     .update({
       bank_holder_name: parsed.data.bankHolderName,
@@ -52,10 +58,27 @@ export async function POST(request: Request) {
       upi_id: null,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: "Unable to save bank details right now." }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          error.code === "42501"
+            ? "Database permission denied on profiles table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Could not save bank details.",
+      },
+      { status: error.code === "42501" ? 403 : 500 }
+    );
+  }
+
+  if (!updated) {
+    return NextResponse.json(
+      { error: "Profile record not found while saving bank details." },
+      { status: 404 }
+    );
   }
 
   await admin.from("notifications").insert({

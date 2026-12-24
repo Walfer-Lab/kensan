@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { Profile } from "@/lib/types/database";
 
 export interface UserContext {
@@ -26,9 +27,10 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
       return { userId: null, email: null, profile: null, unreadNotifications: 0 };
     }
 
+    const reader = createAdminSupabase() ?? supabase;
     const [{ data: profile }, { count: unreadCount }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase
+      reader.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+      reader
         .from("notifications")
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id)

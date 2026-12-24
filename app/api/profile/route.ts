@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { ensureContributorProfile } from "@/lib/auth/profile-setup";
 import { profileUpdateSchema } from "@/lib/validation/schemas";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 
@@ -28,8 +29,13 @@ export async function PATCH(request: Request) {
     );
   }
 
+  const ensured = await ensureContributorProfile(supabase, user);
+  if (ensured.error) {
+    return NextResponse.json({ error: ensured.error }, { status: 403 });
+  }
+
   const admin = createAdminSupabase() ?? supabase;
-  const { error } = await admin
+  const { data: updated, error } = await admin
     .from("profiles")
     .update({
       full_name: parsed.data.fullName,
@@ -41,10 +47,27 @@ export async function PATCH(request: Request) {
       postal_code: parsed.data.postalCode,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: "Unable to save changes." }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          error.code === "42501"
+            ? "Database permission denied on profiles table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Could not save profile changes.",
+      },
+      { status: error.code === "42501" ? 403 : 500 }
+    );
+  }
+
+  if (!updated) {
+    return NextResponse.json(
+      { error: "Profile record was not updated. Please try signing out and back in." },
+      { status: 404 }
+    );
   }
 
   return NextResponse.json({ ok: true });

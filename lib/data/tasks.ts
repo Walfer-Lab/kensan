@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/env";
 import type { Category, Task } from "@/lib/types/database";
 
@@ -35,16 +36,17 @@ export async function queryPublicTasks(params: QueryTasksParams = {}): Promise<Q
   if (!supabase) {
     return { configured: false, tasks: [], categories: [], total: 0, page, pageSize };
   }
+  const reader = createAdminSupabase() ?? supabase;
 
   try {
-    const { data: categoriesData } = await supabase
+    const { data: categoriesData } = await reader
       .from("categories")
       .select("id, slug, name, description")
       .order("name", { ascending: true });
 
     const categories = (categoriesData as Category[] | null) ?? [];
 
-    let query = supabase
+    let query = reader
       .from("tasks")
       .select("*, category:categories(id, slug, name, description)", { count: "exact" })
       .eq("status", "open");
@@ -115,9 +117,10 @@ export async function queryPublicTaskById(taskId: string): Promise<{
   if (!supabase) {
     return { configured: false, task: null };
   }
+  const reader = createAdminSupabase() ?? supabase;
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await reader
       .from("tasks")
       .select("*, category:categories(id, slug, name, description)")
       .eq("id", taskId)

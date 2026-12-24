@@ -33,12 +33,24 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminSupabase() ?? supabase;
-  const { data: app } = await admin
+  const { data: app, error: fetchErr } = await admin
     .from("task_applications")
     .select("id, user_id, task_id, status")
     .eq("id", parsed.data.applicationId)
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (fetchErr) {
+    return NextResponse.json(
+      {
+        error:
+          fetchErr.code === "42501"
+            ? "Database permission denied on task_applications table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Could not load assignment record.",
+      },
+      { status: fetchErr.code === "42501" ? 403 : 500 }
+    );
+  }
 
   if (!app) {
     return NextResponse.json({ error: "Assignment record not found." }, { status: 404 });
@@ -64,7 +76,15 @@ export async function POST(request: Request) {
     .eq("id", app.id);
 
   if (error) {
-    return NextResponse.json({ error: "Could not save submission." }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          error.code === "42501"
+            ? "Database permission denied on task_applications table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Could not save submission.",
+      },
+      { status: error.code === "42501" ? 403 : 500 }
+    );
   }
 
   if (parsed.data.mode === "submit") {

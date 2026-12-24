@@ -76,12 +76,24 @@ export async function POST(request: Request) {
   const storageClient = admin ?? supabase;
 
   // Verify contributor owns the application before accepting storage object
-  const { data: app } = await (admin ?? supabase)
+  const { data: app, error: appErr } = await (admin ?? supabase)
     .from("task_applications")
     .select("id, user_id, status")
     .eq("id", applicationId)
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (appErr) {
+    return NextResponse.json(
+      {
+        error:
+          appErr.code === "42501"
+            ? "Database permission denied on task_applications table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Could not verify task engagement.",
+      },
+      { status: appErr.code === "42501" ? 403 : 500 }
+    );
+  }
 
   if (!app) {
     return NextResponse.json({ error: "Task engagement not found." }, { status: 404 });

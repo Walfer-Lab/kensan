@@ -36,10 +36,20 @@ export async function POST(
 
   const admin = createAdminSupabase() ?? supabase;
 
-  const [{ data: profile }, { data: task }] = await Promise.all([
+  const [{ data: profile, error: profileErr }, { data: task, error: taskErr }] = await Promise.all([
     admin.from("profiles").select("onboarding_completed, platform_fee_paid").eq("id", user.id).maybeSingle(),
     admin.from("tasks").select("id, status, available_slots, deadline, requires_platform_fee").eq("id", taskId).maybeSingle(),
   ]);
+
+  if (profileErr?.code === "42501" || taskErr?.code === "42501") {
+    return NextResponse.json(
+      {
+        error:
+          "Database permission denied. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor.",
+      },
+      { status: 403 }
+    );
+  }
 
   if (!profile || !profile.onboarding_completed) {
     return NextResponse.json(

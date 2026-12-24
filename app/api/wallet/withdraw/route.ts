@@ -45,11 +45,23 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminSupabase() ?? supabase;
-  const { data: profile } = await admin
+  const { data: profile, error: profileErr } = await admin
     .from("profiles")
     .select("wallet_balance_inr, bank_account_last4, bank_ifsc")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (profileErr) {
+    return NextResponse.json(
+      {
+        error:
+          profileErr.code === "42501"
+            ? "Database permission denied on profiles table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : "Unable to load profile for withdrawal.",
+      },
+      { status: profileErr.code === "42501" ? 403 : 500 }
+    );
+  }
 
   if (!profile) {
     return NextResponse.json({ error: "Account profile not found." }, { status: 404 });

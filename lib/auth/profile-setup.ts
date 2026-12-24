@@ -24,7 +24,7 @@ function maskEmail(email: string): string {
 export async function ensureContributorProfile(
   sessionClient: SupabaseClient,
   user: User
-): Promise<{ redirectTo: string }> {
+): Promise<{ redirectTo: string; error?: string }> {
   if (!user.email) {
     return { redirectTo: "/dashboard" };
   }
@@ -32,11 +32,21 @@ export async function ensureContributorProfile(
   const admin = createAdminSupabase() ?? sessionClient;
 
   try {
-    const { data: existing } = await admin
+    const { data: existing, error: existingErr } = await admin
       .from("profiles")
       .select("id, onboarding_completed, referral_code, referred_by")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (existingErr) {
+      return {
+        redirectTo: "/onboarding",
+        error:
+          existingErr.code === "42501"
+            ? "Database permission denied on profiles table. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : existingErr.message,
+      };
+    }
 
     if (existing) {
       return {
@@ -70,16 +80,52 @@ export async function ensureContributorProfile(
       }
     }
 
-    const ownCode = generateReferralCode(user.email);
+    let insertErr: { code?: string; message: string } | null = null;
 
-    const { error: insertErr } = await admin.from("profiles").insert({
-      id: user.id,
-      email: user.email,
-      referral_code: ownCode,
-      referred_by: resolvedReferredBy,
-    });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ownCode = generateReferralCode(user.email);
+      const res = await admin.from("profiles").insert({
+        id: user.id,
+        email: user.email,
+        referral_code: ownCode,
+        referred_by: resolvedReferredBy,
+      });
 
-    if (!insertErr && validReferrerId) {
+      if (!res.error) {
+        insertErr = null;
+        break;
+      }
+
+      insertErr = res.error;
+      if (res.error.code !== "23505") {
+        break;
+      }
+
+      // Check if row now exists due to a concurrent sign-in request
+      const { data: raced } = await admin
+        .from("profiles")
+        .select("id, onboarding_completed")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (raced) {
+        return {
+          redirectTo: raced.onboarding_completed ? "/dashboard" : "/onboarding",
+        };
+      }
+    }
+
+    if (insertErr) {
+      return {
+        redirectTo: "/onboarding",
+        error:
+          insertErr.code === "42501"
+            ? "Database permission denied when creating profile. Run supabase/migrations/003_permissions_and_rls_fix.sql in Supabase SQL Editor."
+            : insertErr.message,
+      };
+    }
+
+    if (validReferrerId) {
       await admin.from("referrals").insert({
         referrer_id: validReferrerId,
         referred_user_id: user.id,

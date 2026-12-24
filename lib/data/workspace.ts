@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import type {
   NotificationItem,
   ReferralSummary,
@@ -18,25 +19,26 @@ export async function queryUserWorkspace(userId: string) {
   }
 
   try {
+    const reader = createAdminSupabase() ?? supabase;
     const [appsRes, txRes, notifRes, refRes] = await Promise.all([
-      supabase
+      reader
         .from("task_applications")
         .select("*, task:tasks(*, category:categories(id, slug, name, description))")
         .eq("user_id", userId)
         .order("created_at", { ascending: false }),
-      supabase
+      reader
         .from("wallet_transactions")
         .select("*")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(50),
-      supabase
+      reader
         .from("notifications")
         .select("*")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(40),
-      supabase
+      reader
         .from("referrals")
         .select("*")
         .eq("referrer_id", userId)

@@ -12,6 +12,7 @@ import {
 import { queryPublicTaskById } from "@/lib/data/tasks";
 import { getRequiredWorkspaceContext } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { ApplyButton } from "@/components/tasks/apply-button";
 import { Badge } from "@/components/ui/badge";
 import { AppIcon } from "@/components/ui/icon";
@@ -35,8 +36,9 @@ async function TaskDetailContent({ taskId }: { taskId: string }) {
 
   let existingApplication: { id: string; status: string } | null = null;
   const supabase = await createServerSupabase();
-  if (supabase) {
-    const { data: app } = await supabase
+  const reader = createAdminSupabase() ?? supabase;
+  if (reader) {
+    const { data: app } = await reader
       .from("task_applications")
       .select("id, status")
       .eq("task_id", task.id)
